@@ -4,7 +4,7 @@
   "description": "Alfred workflow to grab OTP codes from iMessages",
   "main": "index.js",
   "license": "MIT",
-  "packageManager": "npm@12.2.1",
+  "packageManager": "npm@11.21.3",
   "dependencies": {
     "run-node": "^3.0.0"
   }

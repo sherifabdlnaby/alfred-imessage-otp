@@ -6,17 +6,14 @@ min_version = "2026.12.14" # oldest mise that supports everything in this file
 [tools]
 
 # runtimes
-# LTS; its bundled npm must match packageManager in src/package.json
-node = "26"
+node = "26" # LTS; its bundled npm must match packageManager in src/package.json
 
 # task helpers
-# task completions (hk step completion)
-jq = "1"
+jq = "1" # task completions (hk step completion)
 
 # linters & formatters
-prettier = "3" # JS/JSON format
-# npm backend: not in aqua; needs node
-"npm:eslint" = "10"
+prettier = "3"                 # JS/JSON format
+"npm:eslint" = "10"            # JS lint (npm backend: not in aqua; needs node)
 taplo = "0.10"                 # TOML lint + format
 "aqua:owenlamont/ryl" = "0.26" # YAML lint + format (config: .config/ryl.toml)
 typos = "1"                    # spell-check
@@ -28,8 +25,7 @@ arbitre = "3"                  # GitHub Actions lint, security, and SHA-pinning
 betterleaks = "2"              # secret scanner
 
 # pre-commit
-# hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
-hk = "2"
+hk = "2" # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
@@ -108,6 +104,9 @@ echo "Cleaned build artifacts"
 description = "Check that this checkout is set up (this repo runs no local services)"
 depends = ["doctor"]
 run = 'echo "✅ Set up. This repo runs no local services."'
+
+# ── 🧩 daemons (local services) ───────────────────────────────────────────────────────────────────────────────────────
+# None: Alfred runs src/index.js on demand, so this repo runs no local services.
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [hooks]

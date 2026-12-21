@@ -11,15 +11,15 @@ rm -rf build/
 mkdir -p build/
 
 if [ -n "${usage_version:-}" ]; then
-	version_without_v="${usage_version#v}"
-	artifact="build/alfred-imessage-otp-${usage_version}.alfredworkflow"
-	cp src/info.plist src/info.plist.bak
-	sed "s/1\\.3\\.37/${version_without_v}/g" src/info.plist.bak >src/info.plist
-	trap 'mv -f src/info.plist.bak src/info.plist' EXIT
+  version_without_v="${usage_version#v}"
+  artifact="build/alfred-imessage-otp-${usage_version}.alfredworkflow"
+  cp src/info.plist src/info.plist.bak
+  sed "s/1\\.3\\.37/${version_without_v}/g" src/info.plist.bak >src/info.plist
+  trap 'mv -f src/info.plist.bak src/info.plist' EXIT
 else
-	artifact="build/alfred-imessage-otp.alfredworkflow"
+  artifact="build/alfred-imessage-otp.alfredworkflow"
 fi
 
 (cd src && find . -not -path '*/.git*' -not -path '*/build*' -not -name 'info.plist.bak' \
-	-exec zip --symlinks "../${artifact}" {} +)
+  -exec zip --symlinks "../${artifact}" {} +)
 echo "Built ${artifact}"

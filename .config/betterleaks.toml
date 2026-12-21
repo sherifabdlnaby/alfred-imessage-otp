@@ -1,19 +1,20 @@
-# betterleaks config — https://github.com/betterleaks/betterleaks
-# gitleaks-compatible secret scanner. Keep the built-in rules; add allowlist entries
-# below for confirmed false positives (example keys, test fixtures) instead of disabling.
+# betterleaks v2 config: https://github.com/betterleaks/betterleaks
+# Keep the built-in rules; add prefilter (skip targets) or filter (discard findings)
+# expressions above [extend] for confirmed false positives instead of disabling rules.
+
+# Skip paths before scanning:
+# prefilter = '''
+# matchesAny(attributes["path"], [
+#   `^testdata/`,
+# ])
+# '''
+
+# Discard confirmed false-positive findings:
+# filter = '''
+# matchesAny(finding["secret"], [
+#   `^EXAMPLE_[A-Z0-9]+$`,
+# ])
+# '''
 
 [extend]
 useDefault = true
-
-# Uncomment [allowlist] together with at least one entry: an empty block is a config error.
-# [allowlist]
-# paths = [
-#   '''src/node_modules/.*''',
-# ]
-# regexes = [
-#   '''EXAMPLE_[A-Z0-9]+''',
-# ]
-# stopwords = [
-#   "example",
-#   "sample",
-# ]
