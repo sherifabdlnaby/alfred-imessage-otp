@@ -1,6 +1,6 @@
 # Minimum `mise` version. If not matched, mise guides the user to update.
 # -> Bump when relying on a newly introduced setting.
-min_version = "2026.12.10" # oldest mise that supports everything in this file
+min_version = "2026.12.14" # oldest mise that supports everything in this file
 
 # ── 🛠️ tools ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tools]
@@ -25,15 +25,12 @@ lychee = "0.24"                # link checker
 rumdl = "0.3"                  # Markdown lint + format
 shfmt = "3"                    # shell script format (the shfmt step of hk.pkl)
 shellcheck = "0.11"            # arbitre lints workflow `run:` blocks with it
-# GitHub Actions lint, security, and SHA-pinning (replaces jactionlint, zizmor, pinact);
-# github backend while mise 2026.12.10 lacks the short name; 0s cutoff for v3
-"github:jdx/arbitre" = { version = "3", minimum_release_age = "0s" }
-# secret scanner; 0s cutoff for v2 targeted by hk 2.18.0
-betterleaks = { version = "2", minimum_release_age = "0s" }
+arbitre = "3"                  # GitHub Actions lint, security, and SHA-pinning
+betterleaks = "2"              # secret scanner
 
 # pre-commit
-# hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit; 0s cutoff for 2.18.0
-hk = { version = "2", minimum_release_age = "0s" }
+# hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
+hk = "2"
 
 # ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
@@ -106,6 +103,12 @@ rm -rf build/
 rm -rf src/node_modules/
 echo "Cleaned build artifacts"
 '''
+
+# replaces the shared dev, which starts [daemons]: this repo has none, so dev only checks the setup
+[tasks.dev]
+description = "Check that this checkout is set up (this repo runs no local services)"
+depends = ["doctor"]
+run = 'echo "✅ Set up. This repo runs no local services."'
 
 # ── 🪝 hooks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [hooks]
