@@ -11,11 +11,11 @@ updates:
       default-days: 7
     groups:
       github-actions:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
+        patterns: ['*']
+        update-types: [minor, patch]
     labels: [auto-update, skip-release]
     commit-message:
-      prefix: "ci"
+      prefix: ci
   - package-ecosystem: npm
     directory: /src
     schedule:
@@ -25,8 +25,8 @@ updates:
       semver-major-days: 14
     groups:
       npm:
-        patterns: ["*"]
-        update-types: ["minor", "patch"]
+        patterns: ['*']
+        update-types: [minor, patch]
     labels: [auto-update, skip-release]
     commit-message:
-      prefix: "chore"
+      prefix: chore
