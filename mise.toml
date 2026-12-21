@@ -71,7 +71,7 @@ hk check $ff ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
 '''
 
 [tasks.test]
-description = "Run fast unit tests (placeholder — none yet)"
+description = "Run fast unit tests (placeholder, none yet)"
 # in `mise run lint ::: test`, test after lint; alone, test runs only the tests
 wait_for = ["lint"]
 run = "echo 'No tests yet.'"

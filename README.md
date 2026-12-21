@@ -39,8 +39,8 @@ Type `otp` in Alfred to see recent verification codes from your iMessages.
 
 Reads the last 50 received messages from the past 24 hours from the iMessage database and extracts verification codes using:
 
-1. **Keyword-anchored matching** - codes near words like "code", "OTP", "PIN", "verification", "passcode"
-2. **Broad fallback** - any 4-8 digit number (filtering out years and round numbers)
+1. **Keyword-anchored matching**: codes near words like "code", "OTP", "PIN", "verification", "passcode"
+2. **Broad fallback**: any 4 to 8 digit number (filtering out years and round numbers)
 
 ## Requirements
 
@@ -50,7 +50,7 @@ Reads the last 50 received messages from the past 24 hours from the iMessage dat
 
 ## Development
 
-This repo uses [**mise**](https://mise.jdx.dev) to pin its tools (Node, linters), expose tasks, and wire git hooks, so everyone builds with the same versions and commands. `mise.toml` is the source of truth for tools, tasks, and env.
+This repo uses [**mise**](https://mise.jdx.dev) to pin tools (Node, linters), run tasks, and install git hooks, so everyone builds with the same versions and commands. `mise.toml` is the source of truth for tools, tasks, and env.
 
 ### 1. Install mise (first time on this machine)
 
@@ -88,7 +88,7 @@ In a new clone it can say that the config files are not trusted. That is normal:
 
 ### 2. Prerequisites
 
-`zip` is needed to package the `.alfredworkflow` archive (pre-installed on macOS; `apt install zip` on Debian/Ubuntu). `mise run setup` checks for it and prints how to fix it if missing (`mise doctor project` runs the checks alone).
+`mise run build` needs `zip` to package the `.alfredworkflow` archive (macOS includes `zip`; on Debian/Ubuntu, run `apt install zip`). `mise run setup` checks for `zip` and prints how to install it if missing (`mise doctor project` runs the checks alone).
 
 ### 3. Set up the project
 
@@ -112,7 +112,7 @@ Run `mise run <task> --help` for a task's options.
 
 ### Git hooks
 
-`mise run setup` runs `mise install`, which self-installs git hooks (via [hk](https://hk.jdx.dev), configured in `.config/hk.pkl`) through a postinstall step. On **commit**, your staged files are formatted and linted; a **push** runs the slower push gates and tests. CI runs the lint gates as `mise run check`, so problems surface before review. Skip them for a WIP commit with `git commit --no-verify`.
+`mise run setup` runs `mise install`, which installs git hooks (via [hk](https://hk.jdx.dev), configured in `.config/hk.pkl`) in a postinstall step. Commits format and lint staged files; pushes run push gates and tests. CI runs the lint gates as `mise run check` so failures appear before review. Skip the hooks for a WIP commit with `git commit --no-verify`.
 
 ## Credits
 
