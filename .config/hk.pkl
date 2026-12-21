@@ -33,7 +33,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
     check = "mise lock --check >/dev/null"
   }
 
-  // JavaScript: prettier scoped to JS/JSON; rumdl owns Markdown, yamlfmt owns YAML.
+  // JavaScript: prettier scoped to JS/JSON; rumdl owns Markdown, ryl_format owns YAML.
   ["prettier"] = (Builtins.prettier) {
     glob = List("**/*.js", "**/*.jsx", "**/*.mjs", "**/*.cjs", "**/*.json", "**/*.jsonc")
     check = withFlag(Builtins.prettier.check, "prettier", "--config=.config/prettierrc.json")
@@ -64,7 +64,7 @@ local commitGates: Mapping<String, Step> = new Mapping<String, Step> {
   ["taplo"] = Builtins.taplo
   // ryl finds .config/ryl.toml on its own.
   ["ryl"] = Builtins.ryl
-  ["yamlfmt"] = Builtins.yamlfmt
+  ["ryl_format"] = Builtins.ryl_format
 
   // GitHub Actions (lint, security, and SHA-pinning offline)
   ["arbitre"] = Builtins.arbitre

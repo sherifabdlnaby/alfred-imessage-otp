@@ -18,8 +18,7 @@ prettier = "3" # JS/JSON format
 # npm backend: not in aqua; needs node
 "npm:eslint" = "10"
 taplo = "0.10"                 # TOML lint + format
-yamlfmt = "0.21"               # YAML format
-"aqua:owenlamont/ryl" = "0.26" # YAML structural lint (config: .config/ryl.toml)
+"aqua:owenlamont/ryl" = "0.26" # YAML lint + format (config: .config/ryl.toml)
 typos = "1"                    # spell-check
 lychee = "0.24"                # link checker
 rumdl = "0.3"                  # Markdown lint + format
