@@ -38,8 +38,7 @@ _.path = ["src/node_modules/.bin"]
 setup_version = "2"
 
 # ── ▶️ tasks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-# The tasks that are the same in every repo are in .config/mise/tasks/shared.toml: dev, dev:*, doctor, doctor:*, setup:*.
-# `mise tasks` lists them all.
+# Tasks shared with other repos are in .config/mise/tasks/shared.toml. `mise tasks` lists them all.
 [task_config]
 includes = [".config/mise/tasks"]
 
@@ -99,7 +98,6 @@ rm -rf src/node_modules/
 echo "Cleaned build artifacts"
 '''
 
-# replaces the shared dev, which starts [daemons]: this repo has none, so dev only checks the setup
 [tasks.dev]
 description = "Check that this checkout is set up (this repo runs no local services)"
 depends = ["doctor"]
