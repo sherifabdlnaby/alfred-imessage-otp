@@ -58,11 +58,10 @@ This repo uses [**mise**](https://mise.jdx.dev) to pin tools (Node, linters), ru
 <summary><b>macOS / Linux</b></summary>
 
 ```sh
-brew install mise          # macOS / Linux (Homebrew)
-# or: apt install mise · dnf install mise · pacman -S mise · …
+brew install mise  # macOS / Linux (Homebrew)
 ```
 
-No package manager? See the [installation docs](https://mise.jdx.dev/installing-mise.html) for other install methods.
+Without Homebrew, follow the [installation docs](https://mise.jdx.dev/installing-mise.html). On apt and dnf, you add mise's package repository first.
 
 </details>
 
