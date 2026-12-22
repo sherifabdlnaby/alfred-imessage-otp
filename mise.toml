@@ -1,40 +1,47 @@
 # Minimum `mise` version. If not matched, mise guides the user to update.
 # -> Bump when relying on a newly introduced setting.
-min_version = "2026.10.13" # oldest mise that supports everything here; the known-vulnerable floor
+min_version = "2026.12.14" # oldest mise that supports everything in this file
 
-# ── 🛠️ tools ──────────────────────────────────────────────────────────────────
+# ── 🛠️ tools ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [tools]
 
 # runtimes
 node = "26" # LTS; its bundled npm must match packageManager in src/package.json
 
+# task helpers
+jq = "1" # task completions (hk step completion)
+
 # linters & formatters
 prettier = "3"                 # JS/JSON format
 "npm:eslint" = "10"            # JS lint (npm backend: not in aqua; needs node)
 taplo = "0.10"                 # TOML lint + format
-yamlfmt = "0.21"               # YAML format
-"aqua:owenlamont/ryl" = "0.26" # YAML structural lint (config: .config/ryl.toml)
+"aqua:owenlamont/ryl" = "0.26" # YAML lint + format (config: .config/ryl.toml)
 typos = "1"                    # spell-check
 lychee = "0.24"                # link checker
 rumdl = "0.3"                  # Markdown lint + format
-jactionlint = "2"              # GitHub Actions lint (maintained actionlint fork)
-shellcheck = "0.11"            # jactionlint lints workflow `run:` blocks with it
-zizmor = "1"                   # GitHub Actions security
-pinact = "5"                   # GitHub Actions pin SHAs
-betterleaks = "1"              # secret scanner
+shfmt = "3"                    # shell script format (the shfmt step of hk.pkl)
+shellcheck = "0.11"            # arbitre lints workflow `run:` blocks with it
+arbitre = "3"                  # GitHub Actions lint, security, and SHA-pinning
+betterleaks = "2"              # secret scanner
 
 # pre-commit
-hk = "2.8.1" # full MAJOR.MINOR.PATCH pin, must match .config/hk.pkl's amends/import URLs
+hk = "2" # hk.pkl imports this hk's own modules (hk:/), so a bump needs no hk.pkl edit
 
-# ── 🌳 env ────────────────────────────────────────────────────────────────────
+# ── 🌳 environment variables ──────────────────────────────────────────────────────────────────────────────────────────
 [env]
-_.path = ["src/node_modules/.bin"] # run project bins without `npx`
+# run project bins without `npx`
+_.path = ["src/node_modules/.bin"]
 
-# ── 📏 vars ───────────────────────────────────────────────────────────────────
+# ── 📏 vars ───────────────────────────────────────────────────────────────────────────────────────────────────────────
 [vars]
-setup_version = "1" # Increment when setup steps change / users must re-run setup.
+# Increment when you update setup steps, or require users to re-run their setup.
+setup_version = "2"
 
-# ── ▶️ tasks ──────────────────────────────────────────────────────────────────
+# ── ▶️ tasks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+# Tasks shared with other repos are in .config/mise/tasks/shared.toml. `mise tasks` lists them all.
+[task_config]
+includes = [".config/mise/tasks"]
+
 [tasks.check]
 description = "Run all checks the repo enforces on the working tree (uncommitted changes), the same suite CI runs"
 alias = ["lint"]
@@ -46,6 +53,7 @@ usage = '''
     flag "--step <step>"      var=#true help="run only these step(s)"
     flag "--skip-step <step>" var=#true help="skip these step(s)"
     flag "--sarif <path>"     help="also write the findings as SARIF (e.g. for GitHub code scanning)"
+    flag "--github-annotations" help="print each finding as a GitHub Actions annotation (CI)"
     complete "step" run="hk check --plan --all --json --no-progress 2>/dev/null | jq -r '.steps[].name'"
 '''
 run = '''
@@ -53,25 +61,29 @@ ff=${usage_fail_fast:+--fail-fast}; ff=${ff:---no-fail-fast}   # default to runn
 hk check $ff ${usage_fix:+--fix} ${usage_all:+--all} ${usage_pr:+--pr} \
   ${usage_step:+$(printf -- '--step %s ' $usage_step)} \
   ${usage_skip_step:+$(printf -- '--skip-step %s ' $usage_skip_step)} \
-  ${usage_sarif:+--sarif "$usage_sarif"}
+  ${usage_sarif:+--sarif "$usage_sarif"} ${usage_github_annotations:+--github-annotations}
 '''
 
 [tasks.test]
-description = "Run tests (none yet — placeholder)"
-# ordering only; depends run in parallel, don't see this task's env
-depends = ["lint"]
+description = "Run fast unit tests (placeholder, none yet)"
+# in `mise run lint ::: test`, test after lint; alone, test runs only the tests
+wait_for = ["lint"]
 run = "echo 'No tests yet.'"
 
-[tasks.setup] # one-time, idempotent bootstrap; re-run when `enter` warns it's stale
-description = "One-time, idempotent project bootstrap: check prerequisites, install tools, then runtime deps"
-# deps after `mise install`; stamp last (see setup:stamp wait_for)
-depends_post = ["deps", "setup:stamp"]
-# stop early on a missing prerequisite (see [doctor.checks]); runtime deps live in the deps task
-run = "mise doctor project && mise install"
+[tasks.setup] # one-time, idempotent bootstrap
+description = "One-time, idempotent project bootstrap: install tools and runtime deps, then check the result"
+# in order; a failed step stops the rest, so a broken setup gets no stamp
+run = [
+  "mise install",
+  { task = "deps" },
+  "mise doctor project",
+  { task = "setup:stamp" },
+]
 
 [tasks.deps] # install runtime/project dependencies; runnable on its own after a lockfile change
 description = "Install runtime dependencies (cached; skipped when the lockfile is unchanged)"
-dir = "src"                                                                                   # package.json + package-lock.json live under src/; sources/outputs resolve against it
+# package.json + package-lock.json live under src/; sources/outputs resolve against it
+dir = "src"
 sources = ["package-lock.json", "package.json"]
 outputs = ["node_modules"]
 run = "npm ci"
@@ -86,31 +98,38 @@ rm -rf src/node_modules/
 echo "Cleaned build artifacts"
 '''
 
-[tasks."setup:stamp"] # write the version of the last run setup to .config/mise/setup
-hide = true
-quiet = true
-# only stamp success once deps finished (waits iff deps is in the run)
-wait_for = ["deps"]
-run = 'printf %s "{{vars.setup_version}}" > .config/mise/setup && echo "✅ Setup v{{vars.setup_version}} stamped"'
+[tasks.dev]
+description = "Check that this checkout is set up (this repo runs no local services)"
+depends = ["doctor"]
+run = 'echo "✅ Set up. This repo runs no local services."'
 
-# ── 🪝 hooks ──────────────────────────────────────────────────────────────────
+# ── 🧩 daemons (local services) ───────────────────────────────────────────────────────────────────────────────────────
+# None: Alfred runs src/index.js on demand, so this repo runs no local services.
+
+# ── 🪝 hooks ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 [hooks]
 # plain shell: a `mise run` here installs missing tools on every `cd`
-enter = '[ "$(cat "{{config_root}}/.config/mise/setup" 2>/dev/null)" = "{{vars.setup_version}}" ] || echo "⚠️  Your setup is stale, run: mise run setup" >&2'
-postinstall = "hk install --mise"                                                                                                                             # canonical hook install: runs after every `mise install`, idempotent
+enter = '[ "$(cat "{{config_root}}/.config/mise/setup" 2>/dev/null)" = "$(mise config get -f "{{config_root}}" vars.setup_version)" ] || echo "⚠️  Your setup is stale, run: mise run setup" >&2'
+# canonical hook install: runs after every `mise install`, idempotent
+postinstall = "hk install --mise"
 
-# ── 🩺 doctor checks ──────────────────────────────────────────────────────────
-# Prerequisites mise can't install. `mise doctor project` runs them; setup runs it first.
-# [doctor.checks.example]
-# description = "What must be true"
-# run = "some-probe >/dev/null 2>&1"
-# hint = "How to fix it, then re-run: mise run setup"
+# ── 🩺 doctor checks ──────────────────────────────────────────────────────────────────────────────────────────────────
+# The slow checks: what mise can't install or repair, and what proves the setup. `mise doctor project` runs them, and
+# setup runs it before the stamp.
+[doctor.checks.zip]
+description = "zip CLI is installed (needed to package .alfredworkflow)"
+run = "command -v zip >/dev/null 2>&1"
+hint = "Install the zip package (included on macOS; on Debian/Ubuntu: apt install zip), then re-run: mise run setup"
 
-# ── ⚙️ settings ───────────────────────────────────────────────────────────────
+# ── ⚙️ settings ───────────────────────────────────────────────────────────────────────────────────────────────────────
 [settings]
-lockfile = true                     # write/commit mise.lock — REQUIRED before any pin resolves reproducibly
-minimum_release_age = "7d"          # ignore releases <7d old (supply-chain cooldown)
-disable_backends = ["asdf", "vfox"] # resolve only via verified backends
+lockfile = true # keep mise.lock updated; create it once with `mise lock`, commit it
+# add windows-x64 or linux-x64-musl only when the project runs there
+lockfile_platforms = ["macos-arm64", "linux-x64", "linux-arm64"]
+# ignore releases <7d old (supply-chain cooldown)
+minimum_release_age = "7d"
+# resolve only via verified backends; drop "vfox" if you need a vfox-only tool
+disable_backends = ["asdf", "vfox"]
 
 # Use `gh` token to overcome github limits, fallback to gcm if gh is not working.
 github.gh_cli_tokens = true

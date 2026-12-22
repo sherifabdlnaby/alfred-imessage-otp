@@ -39,8 +39,8 @@ Type `otp` in Alfred to see recent verification codes from your iMessages.
 
 Reads the last 50 received messages from the past 24 hours from the iMessage database and extracts verification codes using:
 
-1. **Keyword-anchored matching** - codes near words like "code", "OTP", "PIN", "verification", "passcode"
-2. **Broad fallback** - any 4-8 digit number (filtering out years and round numbers)
+1. **Keyword-anchored matching**: codes near words like "code", "OTP", "PIN", "verification", "passcode"
+2. **Broad fallback**: any 4 to 8 digit number (filtering out years and round numbers)
 
 ## Requirements
 
@@ -50,40 +50,68 @@ Reads the last 50 received messages from the past 24 hours from the iMessage dat
 
 ## Development
 
-This repo uses [**mise**](https://mise.jdx.dev) to pin its tools (Node, linters), expose tasks, and wire git hooks, so everyone builds with the same versions and commands.
+This repo uses [**mise**](https://mise.jdx.dev) to pin tools (Node, linters), run tasks, and install git hooks, so everyone builds with the same versions and commands. `mise.toml` is the source of truth for tools, tasks, and env.
+
+### 1. Install mise (first time on this machine)
 
 <details>
-<summary><b>Install mise (first time on this machine)</b></summary>
+<summary><b>macOS / Linux</b></summary>
 
 ```sh
-brew install mise          # or: curl https://mise.run | sh
-echo 'eval "$(mise activate zsh)"' >> ~/.zshrc   # bash: mise activate bash >> ~/.bashrc
-mise doctor                # confirm the install is healthy
+brew install mise  # macOS / Linux (Homebrew)
 ```
 
-See the [installation docs](https://mise.jdx.dev/installing-mise.html) for other platforms.
+Without Homebrew, follow the [installation docs](https://mise.jdx.dev/installing-mise.html). On apt and dnf, you add mise's package repository first.
 
 </details>
 
-Set up the project from the repo root:
+<details>
+<summary><b>Activate mise in your shell (zsh / bash)</b></summary>
 
 ```sh
-mise trust      # allow this repo's mise config to load
+echo 'eval "$(mise activate zsh)"'  >> ~/.zshrc   # zsh
+echo 'eval "$(mise activate bash)"' >> ~/.bashrc  # bash
+```
+
+Restart your shell afterwards. Other shells: [activation docs](https://mise.jdx.dev/getting-started.html).
+
+</details>
+
+Confirm your install is healthy:
+
+```sh
+mise doctor
+```
+
+In a new clone it can say that the config files are not trusted. That is normal: the setup command trusts them.
+
+### 2. Prerequisites
+
+`mise run build` needs `zip` to package the `.alfredworkflow` archive (macOS includes `zip`; on Debian/Ubuntu, run `apt install zip`). `mise run setup` checks for `zip` and prints how to install it if missing (`mise doctor project` runs the checks alone).
+
+### 3. Set up the project
+
+From the repo root:
+
+```sh
 mise run setup  # install pinned tools + deps (git hooks self-install via mise)
 ```
 
-Everyday commands:
+### Everyday commands
 
 | Command                                  | What it does                                                          |
 | ---------------------------------------- | --------------------------------------------------------------------- |
 | `mise run check` (alias `mise run lint`) | Run all linters, formatters, and validators. Add `--fix` to auto-fix. |
+| `mise run test`                          | Run the fast test suite (placeholder until tests are added).          |
 | `mise run build`                         | Zip `src/` into the `.alfredworkflow`.                                |
 | `mise run clean`                         | Remove `build/` and `src/node_modules/`.                              |
 | `mise tasks`                             | List every available task.                                            |
 
 Run `mise run <task> --help` for a task's options.
 
-`mise run setup` also installs git hooks ([hk](https://hk.jdx.dev), configured in `.config/hk.pkl`). On **commit**, your staged files are formatted and linted; a **push** runs the slower gates. CI runs both as `mise run check`, so problems surface before review. Skip them for a WIP commit with `git commit --no-verify`.
+### Git hooks
+
+`mise run setup` runs `mise install`, which installs git hooks (via [hk](https://hk.jdx.dev), configured in `.config/hk.pkl`) in a postinstall step. Commits format and lint staged files; pushes run push gates and tests. CI runs the lint gates as `mise run check` so failures appear before review. Skip the hooks for a WIP commit with `git commit --no-verify`.
 
 ## Credits
 
